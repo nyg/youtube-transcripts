@@ -2,6 +2,8 @@
 Description=YouTube Summarizer
 
 [Service]
+# The user manager has no XDG variables, so the service gets those of the shell that installed it.
+Environment="XDG_CONFIG_HOME=@CONFIG_HOME@" "XDG_DATA_HOME=@DATA_HOME@"
 WorkingDirectory=@CHECKOUT@/backend
 # One process only: each uvicorn worker would run its own monitor.
 ExecStart=@CHECKOUT@/.venv/bin/uvicorn app.main:app --host @HOST@ --port @PORT@
