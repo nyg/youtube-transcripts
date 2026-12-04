@@ -125,7 +125,7 @@ def mount_frontend(app: FastAPI, dist: Path) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     legacy_config = paths.legacy_config()
-    load_secrets(legacy_config)
+    load_secrets()
     file_config = read_legacy_config(legacy_config) if legacy_config else {}
     database = paths.database_path()
     log.info("Using database at %s", database)

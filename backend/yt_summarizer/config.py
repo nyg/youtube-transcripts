@@ -86,14 +86,8 @@ class Settings:
     ask: AskConfig
 
 
-def load_secrets(legacy_config: Path | None) -> None:
-    # Secrets live in a .env in the config directory, or next to an older config
-    # file kept elsewhere; also fall back to the default search (CWD and parents)
-    # so an existing backend/.env keeps working.
-    if legacy_config is not None:
-        load_dotenv(legacy_config.parent / ".env")
+def load_secrets() -> None:
     load_dotenv(paths.config_home() / ".env")
-    load_dotenv()
 
 
 def read_legacy_config(path: Path) -> dict:

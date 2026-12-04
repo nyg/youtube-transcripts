@@ -39,7 +39,7 @@ backend/   FastAPI + uvicorn                               (API server :8642)
                └── database.py     SQLite persistence
 ```
 
-In development the Vite dev server proxies `/api/*` to the backend, so the browser only talks to `:5173`. Always-on, there is one process: `app/main.py` `mount_frontend` serves the built `frontend/dist` from `/` next to the API on `:8642`, as a systemd user service (`deploy/yt-summarizer.service`, installed by `make install-service`, which fills in the checkout path). Keep it to one uvicorn worker: each worker would run its own monitor.
+In development the Vite dev server proxies `/api/*` to the backend, so the browser only talks to `:5173`. Always-on, there is one process: `app/main.py` `mount_frontend` serves the built `frontend/dist` from `/` next to the API on `:8642`, as a systemd user service (`deploy/yt-summarizer.service`, installed by `make install-service`, which fills in the checkout path and the installing shell's XDG directories, since the systemd user manager sets none). Keep it to one uvicorn worker: each worker would run its own monitor.
 
 ## Run / test
 

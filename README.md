@@ -52,7 +52,9 @@ git clone <this repo> && cd yt-summarizer
 
 make install              # creates .venv, installs backend + frontend deps
 
-cp backend/.env.example backend/.env    # then put your ANTHROPIC_API_KEY in it
+mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/yt-summarizer"
+cp backend/.env.example "${XDG_CONFIG_HOME:-$HOME/.config}/yt-summarizer/.env"    # then put your ANTHROPIC_API_KEY in it
+chmod 600 "${XDG_CONFIG_HOME:-$HOME/.config}/yt-summarizer/.env"
 ```
 
 There is no config file. Settings, channels and prompts are managed in the UI
@@ -60,8 +62,8 @@ and stored in the database, which the backend creates on its first start at
 `~/.local/share/yt-summarizer/videos.db` (honouring `$XDG_DATA_HOME`); the
 checkout is never written to.
 
-Secrets go in `~/.config/yt-summarizer/.env` (honouring `$XDG_CONFIG_HOME`); a
-`backend/.env` is still picked up as a fallback.
+Secrets go in `~/.config/yt-summarizer/.env` (honouring `$XDG_CONFIG_HOME`), and
+nowhere else: a `backend/.env` is not read.
 
 ## Running
 
@@ -77,12 +79,12 @@ To run the backend on another port, pass the same `PORT=…` to both, so the fro
 ### Always-on (Linux, e.g. a Raspberry Pi)
 
 ```bash
-make install-service    # builds the frontend, installs and starts a systemd user service
+make install-service    # creates .venv, builds the frontend, installs and starts a systemd user service
 ```
 
-The app is then at `http://<this-machine-ip>:8642`. It starts at boot, without a login (the target enables lingering for your user), and restarts if it crashes. It listens on all interfaces; use `make install-service HOST=127.0.0.1` to keep it on this machine, or `PORT=…` for another port.
+The app is then at `http://<this-machine-ip>:8642`. It starts at boot, without a login (the target enables lingering for your user), and restarts if it crashes. It uses the XDG directories of the shell that ran `make install-service`, since the systemd user manager sets none. It listens on all interfaces; use `make install-service HOST=127.0.0.1` to keep it on this machine, or `PORT=…` for another port.
 
-`make status`, `make logs`, `make restart` and `make stop` manage it, and `make uninstall-service` removes it. To update, `git pull`, then `make install` and `make install-service` again: `make install` rebuilds the `.venv` with pyenv's current `python3`, and `make install-service` rebuilds the frontend and restarts the service. Do the same after changing pyenv's Python version, before removing the old one, since the `.venv` links to the exact version it was built with.
+`make status`, `make logs`, `make restart` and `make stop` manage it, and `make uninstall-service` removes it. To update, `git pull`, then `make install-service` again, with the same `HOST` and `PORT`: it rebuilds the `.venv` with pyenv's current `python3`, rebuilds the frontend and restarts the service. Do the same after changing pyenv's Python version, before removing the old one, since the `.venv` links to the exact version it was built with.
 
 ## Usage
 
@@ -116,8 +118,7 @@ Everything is edited in the UI and stored in the database: channels, prompts and
 
 Each prompt carries its own model family, effort and output cap, set in "Prompts". A prompt without a model cannot run, nor one without an effort when its model takes one (Haiku takes none). The output cap covers thinking plus response; raise it when you raise the effort.
 
-Secrets live in `~/.config/yt-summarizer/.env` (or `backend/.env` as a
-fallback) — `ANTHROPIC_API_KEY` and, for digests, `RESEND_API_KEY` — never in
+Secrets live in `~/.config/yt-summarizer/.env` — `ANTHROPIC_API_KEY` and, for digests, `RESEND_API_KEY` — never in
 the database.
 
 ## Data & migrating
