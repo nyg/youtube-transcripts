@@ -62,8 +62,8 @@ and stored in the database, which the backend creates on its first start at
 `~/.local/share/yt-summarizer/videos.db` (honouring `$XDG_DATA_HOME`); the
 checkout is never written to.
 
-Secrets go in `~/.config/yt-summarizer/.env` (honouring `$XDG_CONFIG_HOME`); a
-`backend/.env` is still picked up as a fallback.
+Secrets go in `~/.config/yt-summarizer/.env` (honouring `$XDG_CONFIG_HOME`), and
+nowhere else: a `backend/.env` is not read.
 
 ## Running
 
@@ -118,8 +118,7 @@ Everything is edited in the UI and stored in the database: channels, prompts and
 
 Each prompt carries its own model family, effort and output cap, set in "Prompts". A prompt without a model cannot run, nor one without an effort when its model takes one (Haiku takes none). The output cap covers thinking plus response; raise it when you raise the effort.
 
-Secrets live in `~/.config/yt-summarizer/.env` (or `backend/.env` as a
-fallback) — `ANTHROPIC_API_KEY` and, for digests, `RESEND_API_KEY` — never in
+Secrets live in `~/.config/yt-summarizer/.env` — `ANTHROPIC_API_KEY` and, for digests, `RESEND_API_KEY` — never in
 the database.
 
 ## Data & migrating

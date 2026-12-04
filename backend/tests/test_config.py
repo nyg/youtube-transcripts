@@ -142,17 +142,14 @@ def test_a_database_key_naming_the_default_location_is_tolerated(monkeypatch, tm
     assert absolute["database"] == str(default)
 
 
-def test_secrets_are_read_from_the_config_dir_then_the_default_search(monkeypatch, tmp_path):
+def test_secrets_are_read_from_the_config_dir_only(monkeypatch, tmp_path):
     loaded: list[Path | None] = []
     monkeypatch.setattr(config, "load_dotenv", lambda path=None: loaded.append(path))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    elsewhere = tmp_path / "profile" / "config.yaml"
 
-    load_secrets(None)
-    load_secrets(elsewhere)
+    load_secrets()
 
-    home = tmp_path / "yt-summarizer" / ".env"
-    assert loaded == [home, None, tmp_path / "profile" / ".env", home, None]
+    assert loaded == [tmp_path / "yt-summarizer" / ".env"]
 
 
 def test_an_older_config_file_carries_its_settings_over(tmp_path):
