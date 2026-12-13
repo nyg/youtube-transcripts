@@ -56,7 +56,7 @@ cd frontend && pnpm run build   # tsc -b + vite build (type-checks)
 cd frontend && pnpm run lint    # eslint
 ```
 
-Python 3.15 lives in `.venv`. `make install` rebuilds it from scratch with `pyenv which python3`, and stops when pyenv is not on `PATH` rather than falling back to the system Python; over SSH, run it in a login shell (`bash -lc`) or pass `PYTHON=`. Backend commands run from `backend/` using
+Python 3.15 lives in `.venv`. `make install` rebuilds it from scratch with the first `python3` on `PATH`, whichever tool provides it. It asks that interpreter for `os.path.realpath(sys.executable)`, which sees through the shims and alias directories of version managers such as pyenv or mise, so the `.venv` stays on the exact version it was built with. Over SSH, `PATH` may lack the version manager and lead to the system Python: run it in a login shell (`zsh -lc`) or pass `PYTHON=`. Backend commands run from `backend/` using
 `../.venv/bin/...`. `ANTHROPIC_API_KEY` goes in `$XDG_CONFIG_HOME/yt-summarizer/.env`
 (only needed for actual summarization, not for listing/browsing).
 
