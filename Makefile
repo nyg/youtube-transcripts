@@ -7,10 +7,10 @@ UNIT_DIR := $(CONFIG_HOME)/systemd/user
 # 0.0.0.0 makes the app reachable from the LAN; HOST=127.0.0.1 keeps it on this machine.
 HOST ?= 0.0.0.0
 PORT ?= 8642
-PYTHON ?= $(shell pyenv which python3 2>/dev/null)
+PYTHON ?= $(shell python3 -c 'import os, sys; print(os.path.realpath(sys.executable))' 2>/dev/null)
 
 install:
-	$(if $(PYTHON),,$(error pyenv not found: run from a login shell, or pass PYTHON=/path/to/python3))
+	$(if $(PYTHON),,$(error python3 not found: put it on PATH, or pass PYTHON=/path/to/python3))
 	$(PYTHON) -m venv --clear .venv
 	.venv/bin/pip install -r backend/requirements.txt
 	cd frontend && pnpm install
