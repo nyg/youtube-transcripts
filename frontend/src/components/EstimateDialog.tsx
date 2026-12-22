@@ -43,22 +43,24 @@ export function EstimateDialog({
    onJobCreated,
 }: Props) {
    const estimate = useCreateEstimate()
+   const { mutate: runEstimate } = estimate
    const createJob = useCreateJob()
 
+   // The parent passes a new videoIds array on every render, so the effect
+   // depends on the joined ids and rebuilds the list from them.
    const videoKey = videoIds.join(',')
 
    // (Re-)estimate whenever the dialog opens or the selection changes. The prompt
    // is the channel's chosen prompt, resolved server-side — not selectable here.
    useEffect(() => {
-      if (!open || videoIds.length === 0) {
+      if (!open || videoKey === '') {
          return
       }
-      estimate.mutate(
-         { channel_id: channelId, video_ids: videoIds },
+      runEstimate(
+         { channel_id: channelId, video_ids: videoKey.split(',') },
          { onError: (error) => toast.error(error.message) },
       )
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-   }, [open, videoKey, channelId])
+   }, [open, videoKey, channelId, runEstimate])
 
    const result = estimate.data
    const okItems = result?.items.filter((item) => item.status === 'ok') ?? []
